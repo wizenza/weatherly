@@ -1537,3 +1537,12 @@ body {
   color: #94a3b8;
   font-size: 11px;
 }
+
+/* Prevent mobile browser zoom on city search */
+@media (max-width: 650px) {
+  .weather-search-form input,
+  .search-row input,
+  .header input {
+    font-size: 16px !important;
+  }
+}
