@@ -1,0 +1,80 @@
+
+.rain-alert {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 25px;
+  padding: 20px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.rain-alert-icon {
+  font-size: 35px;
+  flex-shrink: 0;
+}
+
+.rain-alert h3 {
+  color: #1e40af;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.rain-alert p {
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+/* TABLET */
+@media (max-width: 768px) {
+  .rain-alert {
+    gap: 14px;
+    padding: 17px;
+  }
+
+  .rain-alert-icon {
+    font-size: 31px;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 450px) {
+  .rain-alert {
+    gap: 12px;
+    padding: 15px;
+    align-items: flex-start;
+  }
+
+  .rain-alert-icon {
+    font-size: 27px;
+  }
+
+  .rain-alert h3 {
+    font-size: 15px;
+  }
+
+  .rain-alert p {
+    font-size: 13px;
+  }
+}
+
+/* SMALL MOBILE */
+@media (max-width: 360px) {
+  .rain-alert {
+    gap: 9px;
+    padding: 12px;
+  }
+
+  .rain-alert-icon {
+    font-size: 24px;
+  }
+
+  .rain-alert p {
+    font-size: 12px;
+  }
+}

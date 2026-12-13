@@ -1,0 +1,78 @@
+
+.sun-times-container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+  width: 100%;
+}
+
+.sun-time-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: #f1f5f9;
+  border-radius: 12px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.sun-time-card > span {
+  font-size: 32px;
+  flex-shrink: 0;
+}
+
+.sun-time-card p {
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.sun-time-card h3 {
+  color: #1e293b;
+  font-size: 20px;
+}
+
+/* TABLET */
+@media (max-width: 900px) {
+  .sun-times-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* MOBILE */
+@media (max-width: 650px) {
+  .sun-times-container {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .sun-time-card {
+    padding: 16px;
+    gap: 13px;
+  }
+
+  .sun-time-card > span {
+    font-size: 28px;
+  }
+
+  .sun-time-card h3 {
+    font-size: 18px;
+  }
+}
+
+/* SMALL MOBILE */
+@media (max-width: 360px) {
+  .sun-time-card {
+    padding: 14px;
+  }
+
+  .sun-time-card > span {
+    font-size: 25px;
+  }
+
+  .sun-time-card h3 {
+    font-size: 16px;
+  }
+}

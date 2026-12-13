@@ -1,0 +1,90 @@
+
+.hourly-container {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(90px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 12px;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hourly-card {
+  background: #f1f5f9;
+  padding: 18px 12px;
+  border-radius: 12px;
+  text-align: center;
+  min-width: 90px;
+  box-sizing: border-box;
+}
+
+.hourly-card p {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.hourly-icon {
+  display: block;
+  font-size: 28px;
+  margin: 15px 0;
+}
+
+.hourly-card h3 {
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+.hourly-card .rain-probability {
+  color: #2563eb;
+  font-size: 12px;
+}
+
+/* TABLET */
+@media (max-width: 768px) {
+  .hourly-container {
+    grid-template-columns: repeat(8, 100px);
+    gap: 10px;
+  }
+
+  .hourly-card {
+    min-width: 100px;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 450px) {
+  .hourly-container {
+    grid-template-columns: repeat(8, 95px);
+    gap: 9px;
+    margin-top: 15px;
+  }
+
+  .hourly-card {
+    min-width: 95px;
+    padding: 15px 9px;
+  }
+
+  .hourly-icon {
+    font-size: 25px;
+    margin: 12px 0;
+  }
+
+  .hourly-card h3 {
+    font-size: 17px;
+  }
+}
+
+/* SMALL MOBILE */
+@media (max-width: 360px) {
+  .hourly-container {
+    grid-template-columns: repeat(8, 88px);
+    gap: 8px;
+  }
+
+  .hourly-card {
+    min-width: 88px;
+    padding: 13px 7px;
+  }
+}

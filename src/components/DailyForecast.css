@@ -1,0 +1,117 @@
+
+.daily-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+  width: 100%;
+}
+
+.daily-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) 60px minmax(0, 1.5fr) 100px;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  background: #f1f5f9;
+  border-radius: 12px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.daily-day {
+  font-weight: 600;
+  color: #1e293b;
+  min-width: 0;
+}
+
+.daily-icon {
+  font-size: 28px;
+  text-align: center;
+}
+
+.daily-condition {
+  color: #64748b;
+  font-size: 14px;
+  min-width: 0;
+}
+
+.daily-temperatures {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.daily-temperatures strong {
+  color: #1e293b;
+}
+
+.daily-temperatures span {
+  color: #64748b;
+}
+
+/* TABLET */
+@media (max-width: 768px) {
+  .daily-card {
+    grid-template-columns: minmax(0, 1fr) 45px minmax(0, 1fr) 90px;
+    gap: 10px;
+    padding: 14px 12px;
+  }
+
+  .daily-condition {
+    font-size: 12px;
+  }
+
+  .daily-icon {
+    font-size: 25px;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .daily-card {
+    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+    gap: 8px;
+    padding: 13px 12px;
+  }
+
+  .daily-condition {
+    display: none;
+  }
+
+  .daily-day {
+    font-size: 13px;
+  }
+
+  .daily-icon {
+    font-size: 24px;
+  }
+
+  .daily-temperatures {
+    justify-content: flex-end;
+    gap: 12px;
+    font-size: 13px;
+  }
+}
+
+/* SMALL MOBILE */
+@media (max-width: 360px) {
+  .daily-card {
+    gap: 5px;
+    padding: 12px 9px;
+  }
+
+  .daily-day {
+    font-size: 12px;
+  }
+
+  .daily-icon {
+    font-size: 21px;
+  }
+
+  .daily-temperatures {
+    gap: 8px;
+    font-size: 12px;
+  }
+}
