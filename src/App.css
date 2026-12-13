@@ -1167,6 +1167,10 @@ body {
     font-size: 13px;
   }
 
+  .weather-search-form input {
+  font-size: 16px;
+}
+
 .sidebar-footer {
   display: block;
   margin-top: auto;
