@@ -34,7 +34,7 @@ A responsive weather forecasting web application built with React and Vite. Weat
 1. Clone the repository:
 
    ```bash
-   git clone YOUR_GITHUB_REPOSITORY_URL
+   git clone https://github.com/wizenza/weatherly.git
    ```
 
 2. Navigate into the project directory:
