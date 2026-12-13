@@ -22,6 +22,7 @@ body {
 
 .dashboard {
   display: flex;
+  flex-wrap: wrap;
   min-height: 100vh;
   width: 100%;
 }
@@ -66,28 +67,34 @@ body {
 }
 
 .sidebar-footer {
+  display: block;
   margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
   color: #94a3b8;
-  font-size: 13px;
+  font-size: 12px;
+}
+
+.sidebar-footer > p {
+  margin: 0;
 }
 
 .app-footer {
-  margin-top: 10px;
-  color: #cbd5e1;
+  margin-top: 5px;
+  line-height: 1.6;
   font-size: 11px;
-  line-height: 1.8;
+}
+
+.app-footer p {
+  margin: 2px 0;
 }
 
 .app-footer strong {
-  display: block;
-  color: white;
   font-size: 12px;
 }
 
 .app-footer small {
-  display: block;
   font-size: 10px;
-  color: #94a3b8;
 }
 
 /* =========================================
@@ -1129,18 +1136,17 @@ body {
 
 @media (max-width: 650px) {
 
-  .dashboard {
-    flex-direction: column;
-  }
-
   /* Mobile navigation */
 
   .sidebar {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    padding: 15px;
-  }
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  padding: 12px 20px;
+}
+
 
   .logo {
     font-size: 23px;
@@ -1161,10 +1167,10 @@ body {
     font-size: 13px;
   }
 
-  .sidebar-footer {
+.sidebar-footer {
   display: block;
-  margin-top: 20px;
-  padding-top: 15px;
+  margin-top: auto;
+  padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.15);
 }
 
@@ -1500,4 +1506,30 @@ body {
     width: 100%;
     margin: 0;
   }
+}
+
+.site-footer {
+  width: 100%;
+  flex: 0 0 100%;
+  background: #172554;
+  color: #cbd5e1;
+  text-align: center;
+  padding: 25px 15px;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.site-footer p {
+  margin: 3px 0;
+}
+
+.site-footer strong {
+  display: block;
+  color: white;
+  font-size: 14px;
+}
+
+.site-footer small {
+  color: #94a3b8;
+  font-size: 11px;
 }

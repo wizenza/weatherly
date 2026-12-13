@@ -194,7 +194,6 @@ function App() {
     weatherTheme = "snowy";
   }
 
-  
   // USE MY LOCATION
   async function handleUseLocation() {
     if (!navigator.geolocation) {
@@ -212,7 +211,6 @@ function App() {
         try {
           const { latitude, longitude } = position.coords;
 
-          // Retrieve weather using GPS coordinates
           const weatherData = await getWeather(
             latitude,
             longitude
@@ -224,10 +222,8 @@ function App() {
 
           setWeather(weatherData);
 
-          // Retrieve air quality independently
           await loadAirQuality(latitude, longitude);
 
-          // Get location name without risking the weather result
           try {
             const locationName = await getLocationName(
               latitude,
@@ -245,7 +241,6 @@ function App() {
 
             setSearchedCity("Your Current Location");
           }
-
         } catch (err) {
           console.error("Location weather error:", err);
 
@@ -297,89 +292,87 @@ function App() {
   }
 
   // SEARCH CITY
-async function handleSearch(event) {
-  event.preventDefault();
+  async function handleSearch(event) {
+    event.preventDefault();
 
-  if (!city.trim()) return;
+    if (!city.trim()) return;
 
-  setLoading(true);
-  setError("");
+    setLoading(true);
+    setError("");
 
-  try {
-    const location = await getCoordinates(city.trim());
+    try {
+      const location = await getCoordinates(city.trim());
 
-    if (!location) {
-      throw new Error(
-        "City not found. Please check the spelling and try again."
+      if (!location) {
+        throw new Error(
+          "City not found. Please check the spelling and try again."
+        );
+      }
+
+      const weatherData = await getWeather(
+        location.latitude,
+        location.longitude
       );
+
+      if (!weatherData) {
+        throw new Error(
+          "Unable to retrieve weather information for this city."
+        );
+      }
+
+      setSearchedCity(
+        [location.name, location.admin1, location.country]
+          .filter(Boolean)
+          .filter(
+            (value, index, array) =>
+              array.indexOf(value) === index
+          )
+          .join(", ")
+      );
+
+      setWeather(weatherData);
+
+      await loadAirQuality(
+        location.latitude,
+        location.longitude
+      );
+
+      setCity("");
+    } catch (err) {
+      console.error("Weather search error:", err);
+
+      if (
+        err.message?.toLowerCase().includes("not found")
+      ) {
+        setError(
+          "City not found. Please check the spelling and try again."
+        );
+      } else if (!navigator.onLine) {
+        setError(
+          "No internet connection. Please check your network and try again."
+        );
+      } else {
+        setError(
+          "Something went wrong while retrieving weather information. Please try again."
+        );
+      }
+    } finally {
+      setLoading(false);
     }
-
-    const weatherData = await getWeather(
-      location.latitude,
-      location.longitude
-    );
-
-    if (!weatherData) {
-      throw new Error(
-        "Unable to retrieve weather information for this city."
-      );
-    }
-
-    setSearchedCity(
-      [location.name, location.admin1, location.country]
-        .filter(Boolean)
-        .filter(
-          (value, index, array) =>
-            array.indexOf(value) === index
-        )
-        .join(", ")
-    );
-
-    setWeather(weatherData);
-
-    await loadAirQuality(
-      location.latitude,
-      location.longitude
-    );
-
-    setCity("");
-  } catch (err) {
-    console.error("Weather search error:", err);
-
-    if (
-      err.message?.toLowerCase().includes("not found")
-    ) {
-      setError(
-        "City not found. Please check the spelling and try again."
-      );
-    } else if (
-      !navigator.onLine
-    ) {
-      setError(
-        "No internet connection. Please check your network and try again."
-      );
-    } else {
-      setError(
-        "Something went wrong while retrieving weather information. Please try again."
-      );
-    }
-  } finally {
-    setLoading(false);
   }
-}
 
   return (
     <div className="dashboard">
 
       {!weather && loading && (
-  <div className="initial-loading-overlay">
-    <div className="initial-loading-content">
-      <span className="loading-spinner"></span>
-      <h2>Weatherly</h2>
-      <p>Getting your weather information...</p>
-    </div>
-  </div>
-)}
+        <div className="initial-loading-overlay">
+          <div className="initial-loading-content">
+            <span className="loading-spinner"></span>
+            <h2>Weatherly</h2>
+            <p>Getting your weather information...</p>
+          </div>
+        </div>
+      )}
 
       {/* SIDEBAR */}
       <aside className="sidebar">
@@ -419,67 +412,53 @@ async function handleSearch(event) {
             Saved Locations
           </a>
         </nav>
-
-        <div className="sidebar-footer">
-          <p>Weather Forecast App</p>
-
-          <footer className="app-footer">
-            <p>© 2026 Weatherly</p>
-            <p>Developed with ❤️ by</p>
-            <strong>Wizenza Technologies</strong>
-            <small>Powered by Open-Meteo</small>
-          </footer>
-        </div>
       </aside>
 
       {/* MAIN CONTENT */}
       <main className="main-content">
 
-        
+        {/* HEADER */}
+        <header className="header">
+          <div>
+            <h1>Weather Dashboard</h1>
+            <p>Check the weather anywhere in the world.</p>
+          </div>
 
-{/* HEADER */}
-<header className="header">
-  <div>
-    <h1>Weather Dashboard</h1>
-    <p>Check the weather anywhere in the world.</p>
-  </div>
+          <form onSubmit={handleSearch} className="weather-search-form">
+            <div className="search-row">
+              <input
+                type="text"
+                placeholder="Search for a city..."
+                value={city}
+                onChange={(event) => setCity(event.target.value)}
+                disabled={loading}
+              />
 
-  <form onSubmit={handleSearch} className="weather-search-form">
-    <div className="search-row">
-      <input
-        type="text"
-        placeholder="Search for a city..."
-        value={city}
-        onChange={(event) => setCity(event.target.value)}
-        disabled={loading}
-      />
+              <button
+                type="submit"
+                disabled={loading || !city.trim()}
+              >
+                {loading ? (
+                  <span className="loading-content">
+                    <span className="loading-spinner"></span>
+                    Searching...
+                  </span>
+                ) : (
+                  "Search"
+                )}
+              </button>
+            </div>
 
-      <button
-        type="submit"
-        disabled={loading || !city.trim()}
-      >
-        {loading ? (
-          <span className="loading-content">
-            <span className="loading-spinner"></span>
-            Searching...
-          </span>
-        ) : (
-          "Search"
-        )}
-      </button>
-    </div>
-
-    <button
-      type="button"
-      className="location-button"
-      onClick={handleUseLocation}
-      disabled={loading}
-    >
-      📍 {loading ? "Loading..." : "Use My Location"}
-    </button>
-  </form>
-</header>
-
+            <button
+              type="button"
+              className="location-button"
+              onClick={handleUseLocation}
+              disabled={loading}
+            >
+              📍 {loading ? "Loading..." : "Use My Location"}
+            </button>
+          </form>
+        </header>
 
         {error && (
           <p className="error-message">{error}</p>
@@ -488,110 +467,106 @@ async function handleSearch(event) {
         {/* OVERVIEW PAGE */}
         {activePage === "overview" && (
           <>
-
             {/* CURRENT WEATHER */}
-            
-{/* CURRENT WEATHER */}
-<section className={`current-weather ${weatherTheme}`}>
+            <section className={`current-weather ${weatherTheme}`}>
 
-  <div className="temperature-toggle">
-    <button
-      type="button"
-      className={unit === "C" ? "selected" : ""}
-      onClick={() => setUnit("C")}
-    >
-      °C
-    </button>
+              <div className="temperature-toggle">
+                <button
+                  type="button"
+                  className={unit === "C" ? "selected" : ""}
+                  onClick={() => setUnit("C")}
+                >
+                  °C
+                </button>
 
-    <button
-      type="button"
-      className={unit === "F" ? "selected" : ""}
-      onClick={() => setUnit("F")}
-    >
-      °F
-    </button>
-  </div>
+                <button
+                  type="button"
+                  className={unit === "F" ? "selected" : ""}
+                  onClick={() => setUnit("F")}
+                >
+                  °F
+                </button>
+              </div>
 
-  <div>
-    <p className="location">{searchedCity}</p>
+              <div>
+                <p className="location">{searchedCity}</p>
 
-    <h2>
-      {weather
-        ? formatTemperature(weather.current.temperature_2m)
-        : `--°${unit}`}
-    </h2>
+                <h2>
+                  {weather
+                    ? formatTemperature(weather.current.temperature_2m)
+                    : `--°${unit}`}
+                </h2>
 
-    <p className="condition">
-      {weather
-        ? weatherInfo.description
-        : "Search for a city to see its weather"}
-    </p>
-  </div>
+                <p className="condition">
+                  {weather
+                    ? weatherInfo.description
+                    : "Search for a city to see its weather"}
+                </p>
+              </div>
 
-  <div className="weather-icon">
-    {weather ? weatherInfo.icon : "🌤️"}
-  </div>
+              <div className="weather-icon">
+                {weather ? weatherInfo.icon : "🌤️"}
+              </div>
 
-  {/* SAVE LOCATION BUTTON */}
-  {weather && (
-    <button
-      type="button"
-      className="save-location-button"
-      onClick={saveLocation}
-      disabled={savedLocations.some(
-        (item) => item.name === searchedCity
-      )}
-    >
-      {savedLocations.some(
-        (item) => item.name === searchedCity
-      )
-        ? "✓ Saved"
-        : "＋ Save Location"}
-    </button>
-  )}
+              {/* SAVE LOCATION BUTTON */}
+              {weather && (
+                <button
+                  type="button"
+                  className="save-location-button"
+                  onClick={saveLocation}
+                  disabled={savedLocations.some(
+                    (item) => item.name === searchedCity
+                  )}
+                >
+                  {savedLocations.some(
+                    (item) => item.name === searchedCity
+                  )
+                    ? "✓ Saved"
+                    : "＋ Save Location"}
+                </button>
+              )}
             </section>
 
-            
-{/* WEATHER DETAILS */}
-<section className="weather-details">
+            {/* WEATHER DETAILS */}
+            <section className="weather-details">
 
-  <div className="weather-card">
-    <p>Humidity</p>
-    <h3>
-      {Number.isFinite(weather?.current?.relative_humidity_2m)
-        ? `${weather.current.relative_humidity_2m}%`
-        : "--"}
-    </h3>
-  </div>
+              <div className="weather-card">
+                <p>Humidity</p>
+                <h3>
+                  {Number.isFinite(weather?.current?.relative_humidity_2m)
+                    ? `${weather.current.relative_humidity_2m}%`
+                    : "--"}
+                </h3>
+              </div>
 
-  <div className="weather-card">
-    <p>Wind Speed</p>
-    <h3>
-      {Number.isFinite(weather?.current?.wind_speed_10m)
-        ? `${weather.current.wind_speed_10m} km/h`
-        : "--"}
-    </h3>
-  </div>
+              <div className="weather-card">
+                <p>Wind Speed</p>
+                <h3>
+                  {Number.isFinite(weather?.current?.wind_speed_10m)
+                    ? `${weather.current.wind_speed_10m} km/h`
+                    : "--"}
+                </h3>
+              </div>
 
-  <div className="weather-card">
-    <p>Feels Like</p>
-    <h3>
-      {Number.isFinite(weather?.current?.apparent_temperature)
-        ? formatTemperature(weather.current.apparent_temperature)
-        : "--"}
-    </h3>
-  </div>
+              <div className="weather-card">
+                <p>Feels Like</p>
+                <h3>
+                  {Number.isFinite(weather?.current?.apparent_temperature)
+                    ? formatTemperature(weather.current.apparent_temperature)
+                    : "--"}
+                </h3>
+              </div>
 
-  <div className="weather-card">
-    <p>UV Index</p>
-    <h3>
-      {Number.isFinite(weather?.daily?.uv_index_max?.[0])
-        ? weather.daily.uv_index_max[0]
-        : "--"}
-    </h3>
-  </div>
+              <div className="weather-card">
+                <p>UV Index</p>
+                <h3>
+                  {Number.isFinite(weather?.daily?.uv_index_max?.[0])
+                    ? weather.daily.uv_index_max[0]
+                    : "--"}
+                </h3>
+              </div>
 
-</section>
+            </section>
 
             {/* FORECASTS */}
             <HourlyForecast
@@ -610,7 +585,6 @@ async function handleSearch(event) {
             <RainAlert weather={weather} />
 
             <AirQuality airQuality={airQuality} />
-
           </>
         )}
 
@@ -633,6 +607,16 @@ async function handleSearch(event) {
         )}
 
       </main>
+
+      {/* WEBSITE FOOTER */}
+      <footer className="site-footer">
+        <p>Weather Forecast App</p>
+        <p>© 2026 Weatherly</p>
+        <p>Developed with ❤️ by</p>
+        <strong>Wizenza Technologies</strong>
+        <small>Powered by Open-Meteo</small>
+      </footer>
+
     </div>
   );
 }
