@@ -32,12 +32,78 @@ function App() {
     }
   });
 
-  const [searchedCity, setSearchedCity] = useState("Lagos, Nigeria");
-  const [weather, setWeather] = useState(null);
+  // LOAD PREVIOUSLY CACHED WEATHER
+  const [initialCache] = useState(() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem("weatherlyCache")
+      ) || {};
+    } catch {
+      return {};
+    }
+  });
+
+  const [searchedCity, setSearchedCity] = useState(
+    initialCache.city || "Lagos, Nigeria"
+  );
+
+  const [weather, setWeather] = useState(
+    initialCache.weather || null
+  );
+
+  const [airQuality, setAirQuality] = useState(
+    initialCache.airQuality || null
+  );
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [unit, setUnit] = useState("C");
-  const [airQuality, setAirQuality] = useState(null);
+
+  // ONLINE / OFFLINE DETECTION
+  const [isOnline, setIsOnline] = useState(
+    navigator.onLine
+  );
+
+  useEffect(() => {
+    function handleOnline() {
+      setIsOnline(true);
+    }
+
+    function handleOffline() {
+      setIsOnline(false);
+    }
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
+
+  // SAVE WEATHER CACHE
+  function saveWeatherCache(
+    weatherData,
+    cityName,
+    airQualityData
+  ) {
+    const cache = {
+      city: cityName,
+      weather: weatherData,
+      airQuality: airQualityData,
+      savedAt: new Date().toISOString(),
+    };
+
+    try {
+      localStorage.setItem(
+        "weatherlyCache",
+        JSON.stringify(cache)
+      );
+    } catch (err) {
+      console.error("Weather cache error:", err);
+    }
+  }
 
   // SAVE LOCATION
   function saveLocation() {
@@ -55,7 +121,10 @@ function App() {
 
     if (alreadySaved) return;
 
-    const updatedLocations = [...savedLocations, location];
+    const updatedLocations = [
+      ...savedLocations,
+      location,
+    ];
 
     setSavedLocations(updatedLocations);
 
@@ -82,46 +151,97 @@ function App() {
   // LOAD AIR QUALITY
   async function loadAirQuality(latitude, longitude) {
     try {
-      const data = await getAirQuality(latitude, longitude);
+      const data = await getAirQuality(
+        latitude,
+        longitude
+      );
+
       setAirQuality(data);
+
+      return data;
     } catch (err) {
       console.error("Air quality error:", err);
       setAirQuality(null);
+
+      return null;
     }
   }
 
   // LOAD DEFAULT WEATHER
   useEffect(() => {
     async function loadDefaultWeather() {
+      // Keep cached weather when offline.
+      if (!navigator.onLine) return;
+
       setLoading(true);
       setError("");
 
       try {
-        const location = await getCoordinates("Lagos");
+        let latitude;
+        let longitude;
+        let locationName;
 
-        const weatherData = await getWeather(
-          location.latitude,
-          location.longitude
-        );
+        // Refresh the previously cached location if available.
+        if (
+          initialCache.weather?.latitude != null &&
+          initialCache.weather?.longitude != null
+        ) {
+          latitude = initialCache.weather.latitude;
+          longitude = initialCache.weather.longitude;
+          locationName = initialCache.city;
+        } else {
+          const location = await getCoordinates("Lagos");
 
-        setSearchedCity(
-          [location.name, location.admin1, location.country]
+          latitude = location.latitude;
+          longitude = location.longitude;
+
+          locationName = [
+            location.name,
+            location.admin1,
+            location.country,
+          ]
             .filter(Boolean)
             .filter(
               (value, index, array) =>
                 array.indexOf(value) === index
             )
-            .join(", ")
+            .join(", ");
+        }
+
+        const weatherData = await getWeather(
+          latitude,
+          longitude
         );
+
+        if (!weatherData?.current) {
+          throw new Error("Weather data unavailable.");
+        }
 
         setWeather(weatherData);
+        setSearchedCity(locationName);
 
-        await loadAirQuality(
-          location.latitude,
-          location.longitude
+        const airQualityData = await loadAirQuality(
+          latitude,
+          longitude
+        );
+
+        saveWeatherCache(
+          weatherData,
+          locationName,
+          airQualityData
         );
       } catch (err) {
-        setError(err.message);
+        console.error("Default weather error:", err);
+
+        if (initialCache.weather) {
+          setError(
+            "Unable to refresh weather. Showing your last saved weather."
+          );
+        } else {
+          setError(
+            "Unable to load weather information. Please try again."
+          );
+        }
       } finally {
         setLoading(false);
       }
@@ -132,6 +252,13 @@ function App() {
 
   // SELECT SAVED LOCATION
   async function handleSelectSavedLocation(location) {
+    if (!navigator.onLine) {
+      setError(
+        "You're offline. Connect to the internet to load another location."
+      );
+      return;
+    }
+
     setLoading(true);
     setError("");
 
@@ -141,17 +268,31 @@ function App() {
         location.longitude
       );
 
-      setWeather(weatherData);
+      if (!weatherData?.current) {
+        throw new Error("Weather data unavailable.");
+      }
 
-      await loadAirQuality(
+      setWeather(weatherData);
+      setSearchedCity(location.name);
+
+      const airQualityData = await loadAirQuality(
         location.latitude,
         location.longitude
       );
 
-      setSearchedCity(location.name);
+      saveWeatherCache(
+        weatherData,
+        location.name,
+        airQualityData
+      );
+
       setActivePage("overview");
-    } catch {
-      setError("Unable to load weather for this location.");
+    } catch (err) {
+      console.error("Saved location error:", err);
+
+      setError(
+        "Unable to load weather for this location."
+      );
     } finally {
       setLoading(false);
     }
@@ -185,12 +326,15 @@ function App() {
   } else if ([95, 96, 99].includes(weatherCode)) {
     weatherTheme = "stormy";
   } else if (
-    [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(
-      weatherCode
-    )
+    [
+      51, 53, 55, 56, 57, 61, 63, 65,
+      66, 67, 80, 81, 82,
+    ].includes(weatherCode)
   ) {
     weatherTheme = "rainy";
-  } else if ([71, 73, 75, 77, 85, 86].includes(weatherCode)) {
+  } else if (
+    [71, 73, 75, 77, 85, 86].includes(weatherCode)
+  ) {
     weatherTheme = "snowy";
   }
 
@@ -199,6 +343,13 @@ function App() {
     if (!navigator.geolocation) {
       setError(
         "Your browser does not support location detection."
+      );
+      return;
+    }
+
+    if (!navigator.onLine) {
+      setError(
+        "You're offline. Connect to the internet to retrieve your location's weather."
       );
       return;
     }
@@ -222,25 +373,33 @@ function App() {
 
           setWeather(weatherData);
 
-          await loadAirQuality(latitude, longitude);
+          const airQualityData = await loadAirQuality(
+            latitude,
+            longitude
+          );
+
+          let locationName = "Your Current Location";
 
           try {
-            const locationName = await getLocationName(
-              latitude,
-              longitude
-            );
-
-            setSearchedCity(
-              locationName || "Your Current Location"
-            );
+            locationName =
+              (await getLocationName(
+                latitude,
+                longitude
+              )) || locationName;
           } catch (locationError) {
             console.error(
               "Location name error:",
               locationError
             );
-
-            setSearchedCity("Your Current Location");
           }
+
+          setSearchedCity(locationName);
+
+          saveWeatherCache(
+            weatherData,
+            locationName,
+            airQualityData
+          );
         } catch (err) {
           console.error("Location weather error:", err);
 
@@ -297,6 +456,13 @@ function App() {
 
     if (!city.trim()) return;
 
+    if (!navigator.onLine) {
+      setError(
+        "No internet connection. Please check your network and try again."
+      );
+      return;
+    }
+
     setLoading(true);
     setError("");
 
@@ -314,27 +480,36 @@ function App() {
         location.longitude
       );
 
-      if (!weatherData) {
+      if (!weatherData?.current) {
         throw new Error(
           "Unable to retrieve weather information for this city."
         );
       }
 
-      setSearchedCity(
-        [location.name, location.admin1, location.country]
-          .filter(Boolean)
-          .filter(
-            (value, index, array) =>
-              array.indexOf(value) === index
-          )
-          .join(", ")
-      );
+      const locationName = [
+        location.name,
+        location.admin1,
+        location.country,
+      ]
+        .filter(Boolean)
+        .filter(
+          (value, index, array) =>
+            array.indexOf(value) === index
+        )
+        .join(", ");
 
+      setSearchedCity(locationName);
       setWeather(weatherData);
 
-      await loadAirQuality(
+      const airQualityData = await loadAirQuality(
         location.latitude,
         location.longitude
+      );
+
+      saveWeatherCache(
+        weatherData,
+        locationName,
+        airQualityData
       );
 
       setCity("");
@@ -417,6 +592,16 @@ function App() {
       {/* MAIN CONTENT */}
       <main className="main-content">
 
+        {/* OFFLINE NOTIFICATION */}
+        {!isOnline && (
+          <div className="offline-banner">
+            <span>⚠️</span>
+            <p>
+              You're offline. Showing your last saved weather information where available.
+            </p>
+          </div>
+        )}
+
         {/* HEADER */}
         <header className="header">
           <div>
@@ -424,13 +609,18 @@ function App() {
             <p>Check the weather anywhere in the world.</p>
           </div>
 
-          <form onSubmit={handleSearch} className="weather-search-form">
+          <form
+            onSubmit={handleSearch}
+            className="weather-search-form"
+          >
             <div className="search-row">
               <input
                 type="text"
                 placeholder="Search for a city..."
                 value={city}
-                onChange={(event) => setCity(event.target.value)}
+                onChange={(event) =>
+                  setCity(event.target.value)
+                }
                 disabled={loading}
               />
 
@@ -468,8 +658,9 @@ function App() {
         {activePage === "overview" && (
           <>
             {/* CURRENT WEATHER */}
-            <section className={`current-weather ${weatherTheme}`}>
-
+            <section
+              className={`current-weather ${weatherTheme}`}
+            >
               <div className="temperature-toggle">
                 <button
                   type="button"
@@ -493,7 +684,9 @@ function App() {
 
                 <h2>
                   {weather
-                    ? formatTemperature(weather.current.temperature_2m)
+                    ? formatTemperature(
+                        weather.current.temperature_2m
+                      )
                     : `--°${unit}`}
                 </h2>
 
@@ -529,11 +722,12 @@ function App() {
 
             {/* WEATHER DETAILS */}
             <section className="weather-details">
-
               <div className="weather-card">
                 <p>Humidity</p>
                 <h3>
-                  {Number.isFinite(weather?.current?.relative_humidity_2m)
+                  {Number.isFinite(
+                    weather?.current?.relative_humidity_2m
+                  )
                     ? `${weather.current.relative_humidity_2m}%`
                     : "--"}
                 </h3>
@@ -542,7 +736,9 @@ function App() {
               <div className="weather-card">
                 <p>Wind Speed</p>
                 <h3>
-                  {Number.isFinite(weather?.current?.wind_speed_10m)
+                  {Number.isFinite(
+                    weather?.current?.wind_speed_10m
+                  )
                     ? `${weather.current.wind_speed_10m} km/h`
                     : "--"}
                 </h3>
@@ -551,8 +747,12 @@ function App() {
               <div className="weather-card">
                 <p>Feels Like</p>
                 <h3>
-                  {Number.isFinite(weather?.current?.apparent_temperature)
-                    ? formatTemperature(weather.current.apparent_temperature)
+                  {Number.isFinite(
+                    weather?.current?.apparent_temperature
+                  )
+                    ? formatTemperature(
+                        weather.current.apparent_temperature
+                      )
                     : "--"}
                 </h3>
               </div>
@@ -560,12 +760,13 @@ function App() {
               <div className="weather-card">
                 <p>UV Index</p>
                 <h3>
-                  {Number.isFinite(weather?.daily?.uv_index_max?.[0])
+                  {Number.isFinite(
+                    weather?.daily?.uv_index_max?.[0]
+                  )
                     ? weather.daily.uv_index_max[0]
                     : "--"}
                 </h3>
               </div>
-
             </section>
 
             {/* FORECASTS */}
