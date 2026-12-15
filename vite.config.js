@@ -11,30 +11,37 @@ export default defineConfig({
       registerType: "autoUpdate",
 
       manifest: {
-        name: "Weatherly - Weather Forecast",
+        id: "/",
+        name: "Weatherly - Live Weather Forecast",
         short_name: "Weatherly",
-        description: "Real-time weather forecasts and updates.",
-        theme_color: "#172554",
-        background_color: "#172554",
+        description:
+          "Get real-time weather forecasts, hourly updates, air quality information and weather alerts.",
+
+        theme_color: "#0f172a",
+        background_color: "#0f172a",
+
         display: "standalone",
         orientation: "portrait",
         start_url: "/",
         scope: "/",
+
+        categories: ["weather", "utilities"],
+
         icons: [
-  {
-    src: "/pwa-192x192.png",
-    sizes: "192x192",
-    type: "image/png",
-    purpose: "any",
-  },
-  {
-    src: "/pwa-512x512.png",
-    sizes: "512x512",
-    type: "image/png",
-    purpose: "any",
-  },
-],
-      },
-    }),
-  ],
+          {
+            src: "/pwa-192x192.png",
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "any"
+          },
+          {
+            src: "/pwa-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any"
+          },
+        ]
+      }
+    })
+  ]
 });
