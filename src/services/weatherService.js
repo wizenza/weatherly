@@ -132,6 +132,7 @@ export async function getCoordinates(city) {
   return data.results[0];
 }
 
+
 // GET WEATHER INFORMATION
 export async function getWeather(latitude, longitude) {
   const url = new URL(WEATHER_URL);
@@ -140,11 +141,15 @@ export async function getWeather(latitude, longitude) {
     latitude: latitude,
     longitude: longitude,
 
+    timezone: "auto",
+
     current: [
       "temperature_2m",
       "relative_humidity_2m",
       "apparent_temperature",
       "wind_speed_10m",
+      "wind_gusts_10m",
+      "precipitation",
       "weather_code",
     ].join(","),
 
@@ -155,13 +160,21 @@ export async function getWeather(latitude, longitude) {
       "temperature_2m_max",
       "temperature_2m_min",
       "weather_code",
+      "precipitation_sum",
+      "precipitation_probability_max",
+      "wind_speed_10m_max",
+      "wind_gusts_10m_max",
     ].join(","),
 
     hourly: [
       "temperature_2m",
       "relative_humidity_2m",
+      "precipitation",
       "precipitation_probability",
+      "wind_speed_10m",
+      "wind_gusts_10m",
       "weather_code",
+      "thunderstorm_probability",
     ].join(","),
   });
 

@@ -8,6 +8,8 @@ import DailyForecast from "./components/DailyForecast";
 import HourlyForecast from "./components/HourlyForecast";
 
 import { getWeatherInfo } from "./utils/weatherUtils";
+import { getWeatherAlerts } from "./utils/weatherAlerts";
+import WeatherAlerts from "./components/WeatherAlerts";
 import { useState, useEffect } from "react";
 
 import {
@@ -351,6 +353,10 @@ function App() {
   const weatherInfo = weather
     ? getWeatherInfo(weather.current.weather_code)
     : null;
+
+    const weatherAlerts = weather
+  ? getWeatherAlerts(weather)
+  : [];
 
   // WEATHER THEME
   const weatherCode = weather?.current.weather_code;
@@ -859,6 +865,9 @@ function App() {
                 </h3>
               </div>
             </section>
+
+            {/* SEVERE WEATHER RISK ALERTS */}
+<WeatherAlerts alerts={weatherAlerts} />
 
             {/* FORECASTS */}
             <HourlyForecast

@@ -1693,3 +1693,363 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* TABLET LAYOUT IMPROVEMENTS */
+
+@media (min-width: 651px) and (max-width: 900px) {
+  .sidebar {
+    width: 190px;
+    padding: 22px 14px;
+  }
+
+  .main-content {
+    padding: 20px;
+  }
+
+  .header {
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .header form {
+    flex: 1 1 100%;
+  }
+
+  .header input {
+    flex: 1;
+    width: 100%;
+  }
+
+  .weather-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .current-weather {
+    padding: 28px 24px 75px;
+  }
+}
+
+
+/* WEATHER RADAR CONTROLS */
+
+.radar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.radar-toggle-button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.radar-toggle-button:hover:not(:disabled) {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+.radar-toggle-button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.radar-toggle-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.radar-status {
+  color: #16a34a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.radar-error {
+  width: 100%;
+  color: #dc2626;
+  font-size: 13px;
+}
+
+.radar-disclaimer {
+  margin-top: 10px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+
+/* RADAR ANIMATION PLAYER */
+
+.radar-player {
+  margin: 16px 0;
+  padding: 18px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.radar-player-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.radar-player-header h3 {
+  margin: 0;
+  font-size: 15px;
+  color: #0f172a;
+}
+
+.radar-frame-time {
+  font-size: 13px;
+  font-weight: 700;
+  color: #2563eb;
+}
+
+.radar-player-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.radar-player-buttons button {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 17px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.radar-player-buttons button:hover {
+  background: #dbeafe;
+  transform: scale(1.05);
+}
+
+.radar-player-buttons button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.radar-player-buttons button:nth-child(2) {
+  width: 48px;
+  height: 48px;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.radar-player-buttons button:nth-child(2):hover {
+  background: #1d4ed8;
+}
+
+.radar-timeline {
+  width: 100%;
+  cursor: pointer;
+  accent-color: #2563eb;
+}
+
+.radar-timeline-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.radar-disclaimer {
+  margin-top: 10px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 450px) {
+  .radar-player {
+    padding: 14px;
+  }
+
+  .radar-player-header h3 {
+    font-size: 13px;
+  }
+
+  .radar-timeline-labels {
+    font-size: 10px;
+  }
+}
+
+
+/* WEATHER RISK ALERTS */
+.weather-alerts-section {
+  margin: 24px 0;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+}
+
+.weather-alerts-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.weather-alerts-header h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 18px;
+}
+
+.weather-alerts-count {
+  padding: 5px 10px;
+  background: #f1f5f9;
+  border-radius: 20px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.weather-alerts-list {
+  display: grid;
+  gap: 12px;
+}
+
+.weather-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid;
+  border-radius: 12px;
+}
+
+.weather-alert.moderate {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.weather-alert.high {
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.weather-alert.severe {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.weather-alert-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.weather-alert-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.weather-alert-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.weather-alert-title-row h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 15px;
+}
+
+.alert-severity {
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.alert-severity.moderate {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.alert-severity.high {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.alert-severity.severe {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.weather-alert-content p {
+  margin: 0;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.weather-alerts-disclaimer {
+  margin: 16px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* MOBILE WEATHER ALERTS */
+@media (max-width: 450px) {
+  .weather-alerts-section {
+    padding: 14px;
+  }
+
+  .weather-alerts-header h2 {
+    font-size: 16px;
+  }
+
+  .weather-alert {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .weather-alert-icon {
+    font-size: 20px;
+  }
+}
+
+.weather-alerts-empty {
+  margin: 0;
+  padding: 16px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  color: #166534;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.weather-alert-time {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
