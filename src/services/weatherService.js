@@ -11,48 +11,106 @@ const WEATHER_URL =
 const AIR_QUALITY_URL =
   "https://air-quality-api.open-meteo.com/v1/air-quality";
 
-// Reusable API request handler
-async function fetchAPI(url, serviceName) {
-  let response;
+const MAX_RETRIES = 2;
+const REQUEST_TIMEOUT = 15000;
 
-  try {
-    response = await fetch(url, {
-      signal: AbortSignal.timeout(15000),
-    });
-  } catch (error) {
-    if (error.name === "TimeoutError") {
-      throw new Error(
-        `${serviceName} request timed out. Please try again.`
-      );
-    }
-
-    if (!navigator.onLine) {
-      throw new Error(
-        "No internet connection. Please check your network."
-      );
-    }
-
-    throw new Error(
-      `Unable to connect to ${serviceName}. Please try again.`
-    );
-  }
-
-  if (!response.ok) {
-    throw new Error(
-      `${serviceName} is temporarily unavailable. Please try again.`
-    );
-  }
-
-  try {
-    return await response.json();
-  } catch {
-    throw new Error(
-      `Invalid response received from ${serviceName}.`
-    );
-  }
+// WAIT BEFORE RETRYING
+function wait(milliseconds) {
+  return new Promise((resolve) =>
+    setTimeout(resolve, milliseconds)
+  );
 }
 
-// Find a city
+// REUSABLE API REQUEST HANDLER
+async function fetchAPI(url, serviceName) {
+  let lastError;
+
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT),
+      });
+
+      // HANDLE HTTP ERRORS
+      if (!response.ok) {
+        if (response.status === 429) {
+          throw new Error(
+            `${serviceName} is receiving too many requests. Please wait before trying again.`
+          );
+        }
+
+        if (response.status >= 500 || response.status === 408) {
+          throw new Error(
+            `${serviceName} is temporarily unavailable.`
+          );
+        }
+
+        throw new Error(
+          `${serviceName} request failed (HTTP ${response.status}).`
+        );
+      }
+
+      // VALIDATE JSON RESPONSE
+      try {
+        return await response.json();
+      } catch {
+        throw new Error(
+          `Invalid response received from ${serviceName}.`
+        );
+      }
+    } catch (error) {
+      lastError = error;
+
+      // DO NOT RETRY PERMANENT ERRORS
+      const retryable =
+        error.name === "TimeoutError" ||
+        error.name === "TypeError" ||
+        error.message?.includes("temporarily unavailable");
+
+      if (!retryable) {
+        throw error;
+      }
+
+      // STOP IF OFFLINE
+      if (
+        typeof navigator !== "undefined" &&
+        !navigator.onLine
+      ) {
+        throw new Error(
+          "No internet connection. Please check your network."
+        );
+      }
+
+      // RETRY TEMPORARY FAILURES
+      if (attempt < MAX_RETRIES) {
+        await wait(800 * (attempt + 1));
+        continue;
+      }
+    }
+  }
+
+  // FINAL ERROR MESSAGE
+  if (lastError?.name === "TimeoutError") {
+    throw new Error(
+      `${serviceName} request timed out after multiple attempts. Please try again.`
+    );
+  }
+
+  if (
+    typeof navigator !== "undefined" &&
+    !navigator.onLine
+  ) {
+    throw new Error(
+      "No internet connection. Please check your network."
+    );
+  }
+
+  throw new Error(
+    `${serviceName} could not be reached after multiple attempts. Please try again.`
+  );
+}
+
+// FIND A CITY
 export async function getCoordinates(city) {
   const url = new URL(GEOCODING_URL);
 
@@ -74,7 +132,7 @@ export async function getCoordinates(city) {
   return data.results[0];
 }
 
-// Get weather information
+// GET WEATHER INFORMATION
 export async function getWeather(latitude, longitude) {
   const url = new URL(WEATHER_URL);
 
@@ -118,24 +176,17 @@ export async function getWeather(latitude, longitude) {
   return data;
 }
 
-// Get location name from coordinates
-
+// GET LOCATION NAME FROM COORDINATES
 export async function getLocationName(latitude, longitude) {
   const url = new URL(REVERSE_GEOCODING_URL);
 
   url.search = new URLSearchParams({
-    latitude: latitude,
-    longitude: longitude,
     lat: latitude,
     lon: longitude,
     format: "jsonv2",
     addressdetails: "1",
     zoom: "10",
   });
-
-  // Nominatim expects lat and lon, not latitude and longitude.
-  url.searchParams.delete("latitude");
-  url.searchParams.delete("longitude");
 
   const data = await fetchAPI(url, "Location service");
 
@@ -167,7 +218,7 @@ export async function getLocationName(latitude, longitude) {
     .join(", ") || "Your Current Location";
 }
 
-// Get air quality information
+// GET AIR QUALITY INFORMATION
 export async function getAirQuality(latitude, longitude) {
   const url = new URL(AIR_QUALITY_URL);
 

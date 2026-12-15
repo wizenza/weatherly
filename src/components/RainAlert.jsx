@@ -1,9 +1,57 @@
 
 import "./RainAlert.css";
 
-function RainAlert({ weather }) {
+function RainAlert({ weather, loading = false }) {
+  if (loading) {
+    return (
+      <section
+        className="rain-alert rain-alert-skeleton"
+        aria-busy="true"
+        aria-label="Rain forecast"
+      >
+        <div
+          className="skeleton-placeholder rain-skeleton-icon"
+          aria-hidden="true"
+        />
+
+        <div
+          className="rain-skeleton-content"
+          aria-hidden="true"
+        >
+          <div className="skeleton-placeholder rain-skeleton-title" />
+          <div className="skeleton-placeholder rain-skeleton-message" />
+        </div>
+
+        <p className="visually-hidden" role="status">
+          Loading rain forecast.
+        </p>
+      </section>
+    );
+  }
+
   if (!weather?.current || !weather?.hourly) {
-    return null;
+    return (
+      <section
+        className="rain-alert"
+        role="status"
+        aria-labelledby="rain-alert-title"
+      >
+        <span className="rain-alert-icon" aria-hidden="true">
+          🌧️
+        </span>
+
+        <div>
+          <h3 id="rain-alert-title">
+            Rain Forecast Unavailable
+          </h3>
+
+          <p>
+            We couldn't retrieve the upcoming rain forecast.
+            Please try again later.
+          </p>
+        </div>
+      </section>
+    );
   }
 
   const hourly = weather.hourly;
@@ -14,10 +62,20 @@ function RainAlert({ weather }) {
     !weather.current.time
   ) {
     return (
-      <section className="rain-alert">
-        <span className="rain-alert-icon">🌧️</span>
+      <section
+        className="rain-alert"
+        role="status"
+        aria-labelledby="rain-alert-title"
+      >
+        <span className="rain-alert-icon" aria-hidden="true">
+          🌧️
+        </span>
+
         <div>
-          <h3>Rain Forecast Unavailable</h3>
+          <h3 id="rain-alert-title">
+            Rain Forecast Unavailable
+          </h3>
+
           <p>We couldn't retrieve the upcoming rain forecast.</p>
         </div>
       </section>
@@ -27,7 +85,25 @@ function RainAlert({ weather }) {
   const currentTime = new Date(weather.current.time).getTime();
 
   if (!Number.isFinite(currentTime)) {
-    return null;
+    return (
+      <section
+        className="rain-alert"
+        role="status"
+        aria-labelledby="rain-alert-title"
+      >
+        <span className="rain-alert-icon" aria-hidden="true">
+          🌧️
+        </span>
+
+        <div>
+          <h3 id="rain-alert-title">
+            Rain Forecast Unavailable
+          </h3>
+
+          <p>The current weather time is invalid.</p>
+        </div>
+      </section>
+    );
   }
 
   const upcomingRain = hourly.time
@@ -61,13 +137,21 @@ function RainAlert({ weather }) {
   }
 
   return (
-    <section className="rain-alert">
+    <section
+      className="rain-alert"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      aria-labelledby="rain-alert-title"
+    >
       {upcomingRain ? (
         <>
-          <span className="rain-alert-icon">🌧️</span>
+          <span className="rain-alert-icon" aria-hidden="true">
+            🌧️
+          </span>
 
           <div>
-            <h3>Rain Alert</h3>
+            <h3 id="rain-alert-title">Rain Alert</h3>
 
             <p>
               {upcomingRain.probability}% chance of rain at{" "}
@@ -77,10 +161,14 @@ function RainAlert({ weather }) {
         </>
       ) : (
         <>
-          <span className="rain-alert-icon">☀️</span>
+          <span className="rain-alert-icon" aria-hidden="true">
+            ☀️
+          </span>
 
           <div>
-            <h3>No High Rain Probability</h3>
+            <h3 id="rain-alert-title">
+              No High Rain Probability
+            </h3>
 
             <p>
               No available upcoming hourly forecast has a rain

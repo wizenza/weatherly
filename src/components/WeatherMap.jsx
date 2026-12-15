@@ -1,3 +1,4 @@
+
 import {
   MapContainer,
   TileLayer,
@@ -36,7 +37,12 @@ function MapUpdater({ latitude, longitude }) {
   return null;
 }
 
-function WeatherMap({ latitude, longitude, city }) {
+function WeatherMap({
+  latitude,
+  longitude,
+  city,
+  loading = false,
+}) {
   const validCoordinates =
     Number.isFinite(latitude) &&
     Number.isFinite(longitude) &&
@@ -45,30 +51,96 @@ function WeatherMap({ latitude, longitude, city }) {
     longitude >= -180 &&
     longitude <= 180;
 
-  if (!validCoordinates) {
+  // LOADING STATE
+  if (loading) {
     return (
-      <section className="weather-map-section">
-        <h2>Weather Map</h2>
-        <p>
-          Map location is currently unavailable.
-          Please search for a valid city.
-        </p>
+      <section
+        className="weather-map-section"
+        aria-labelledby="weather-map-title"
+        aria-busy="true"
+      >
+        <div className="weather-map-header">
+          <div>
+            <h2 id="weather-map-title">Weather Map</h2>
+            <p>Preparing your weather map...</p>
+          </div>
+
+          <span aria-hidden="true">📍</span>
+        </div>
+
+        <div
+          className="weather-map-loading"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="map-loading-icon" aria-hidden="true">
+            🌍
+          </div>
+
+          <h3>Loading Map</h3>
+
+          <p>Please wait while we update your location.</p>
+
+          <div className="map-loading-bar" aria-hidden="true" />
+        </div>
       </section>
     );
   }
 
-  return (
-    <section className="weather-map-section">
-      <div className="weather-map-header">
-        <div>
-          <h2>Weather Map</h2>
-          <p>Explore your current location on the map</p>
+  // EMPTY STATE
+  if (!validCoordinates) {
+    return (
+      <section
+        className="weather-map-section"
+        aria-labelledby="weather-map-title"
+      >
+        <div className="weather-map-header">
+          <div>
+            <h2 id="weather-map-title">Weather Map</h2>
+            <p>Explore your current location on the map</p>
+          </div>
+
+          <span aria-hidden="true">📍</span>
         </div>
 
-        <span>📍</span>
+        <div className="weather-map-empty" role="status">
+          <span aria-hidden="true">🗺️</span>
+
+          <h3>Map location unavailable</h3>
+
+          <p>
+            We couldn't find valid coordinates for this location.
+            Please search for a valid city.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  // MAP DISPLAY
+  return (
+    <section
+      className="weather-map-section"
+      aria-labelledby="weather-map-title"
+    >
+      <div className="weather-map-header">
+        <div>
+          <h2 id="weather-map-title">Weather Map</h2>
+
+          <p>
+            Explore the weather location for{" "}
+            {city || "your selected location"}.
+          </p>
+        </div>
+
+        <span aria-hidden="true">📍</span>
       </div>
 
-      <div className="weather-map-container">
+      <div
+        className="weather-map-container"
+        role="region"
+        aria-label={`Interactive weather map showing ${city || "your selected location"}`}
+      >
         <MapContainer
           center={[latitude, longitude]}
           zoom={10}

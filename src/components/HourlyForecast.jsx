@@ -2,18 +2,78 @@
 import { getWeatherInfo } from "../utils/weatherUtils";
 import "./HourlyForecast.css";
 
-function HourlyForecast({ weather, formatTemperature }) {
+function HourlyForecast({
+  weather,
+  formatTemperature,
+  loading = false,
+}) {
+  // LOADING SKELETON
+  if (loading) {
+    return (
+      <section
+        className="forecast-section"
+        aria-labelledby="hourly-forecast-title"
+        aria-busy="true"
+      >
+        <h2 id="hourly-forecast-title">Hourly Forecast</h2>
+
+        <div
+          className="hourly-container"
+          aria-hidden="true"
+        >
+          {Array.from({ length: 8 }).map((_, index) => (
+            <div
+              className="hourly-card hourly-skeleton"
+              key={index}
+            >
+              <div className="skeleton-placeholder skeleton-time" />
+              <div className="skeleton-placeholder skeleton-icon" />
+              <div className="skeleton-placeholder skeleton-temperature" />
+              <div className="skeleton-placeholder skeleton-rain" />
+            </div>
+          ))}
+        </div>
+
+        <p className="visually-hidden" role="status">
+          Loading hourly forecast.
+        </p>
+      </section>
+    );
+  }
+
+  // EMPTY STATE
   if (!weather?.hourly || !weather?.current) {
-    return null;
+    return (
+      <section
+        className="forecast-section"
+        aria-labelledby="hourly-forecast-title"
+      >
+        <h2 id="hourly-forecast-title">Hourly Forecast</h2>
+
+        <div className="empty-forecast" role="status">
+          <span aria-hidden="true">🕒</span>
+          <h3>Hourly forecast unavailable</h3>
+          <p>Weather information is not currently available.</p>
+        </div>
+      </section>
+    );
   }
 
   const hourly = weather.hourly;
 
   if (!Array.isArray(hourly.time) || hourly.time.length === 0) {
     return (
-      <section className="forecast-section">
-        <h2>Hourly Forecast</h2>
-        <p>Hourly forecast is currently unavailable.</p>
+      <section
+        className="forecast-section"
+        aria-labelledby="hourly-forecast-title"
+      >
+        <h2 id="hourly-forecast-title">Hourly Forecast</h2>
+
+        <div className="empty-forecast" role="status">
+          <span aria-hidden="true">🕒</span>
+          <h3>No hourly forecast available</h3>
+          <p>Please try again later.</p>
+        </div>
       </section>
     );
   }
@@ -40,18 +100,34 @@ function HourlyForecast({ weather, formatTemperature }) {
 
   if (forecastHours.length === 0) {
     return (
-      <section className="forecast-section">
-        <h2>Hourly Forecast</h2>
-        <p>Hourly forecast is currently unavailable.</p>
+      <section
+        className="forecast-section"
+        aria-labelledby="hourly-forecast-title"
+      >
+        <h2 id="hourly-forecast-title">Hourly Forecast</h2>
+
+        <div className="empty-forecast" role="status">
+          <span aria-hidden="true">🕒</span>
+          <h3>Hourly forecast unavailable</h3>
+          <p>
+            There are no forecast hours available for this location.
+          </p>
+        </div>
       </section>
     );
   }
 
   return (
-    <section className="forecast-section">
-      <h2>Hourly Forecast</h2>
+    <section
+      className="forecast-section"
+      aria-labelledby="hourly-forecast-title"
+    >
+      <h2 id="hourly-forecast-title">Hourly Forecast</h2>
 
-      <div className="hourly-container">
+      <div
+        className="hourly-container"
+        aria-label="Next eight hours of weather forecasts"
+      >
         {forecastHours.map((hour) => {
           const weatherInfo = getWeatherInfo(
             Number.isFinite(hour.code) ? hour.code : 0
@@ -66,21 +142,33 @@ function HourlyForecast({ weather, formatTemperature }) {
           );
 
           return (
-            <div className="hourly-card" key={hour.time}>
+            <article
+              className="hourly-card"
+              key={hour.time}
+              aria-label={`Forecast for ${time}`}
+            >
               <p>{time}</p>
 
-              <span className="hourly-icon">
+              <span
+                className="hourly-icon"
+                role="img"
+                aria-label={weatherInfo.description || "Weather condition"}
+              >
                 {weatherInfo.icon}
               </span>
 
               <h3>{formatTemperature(hour.temperature)}</h3>
 
               <p className="rain-probability">
-                💧 {Number.isFinite(hour.rain)
+                <span aria-hidden="true">💧</span>{" "}
+                <span className="visually-hidden">
+                  Chance of rain:
+                </span>
+                {Number.isFinite(hour.rain)
                   ? `${hour.rain}%`
-                  : "--"}
+                  : "Unavailable"}
               </p>
-            </div>
+            </article>
           );
         })}
       </div>

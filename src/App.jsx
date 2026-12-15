@@ -6,6 +6,7 @@ import AirQuality from "./components/AirQuality";
 import SunTimes from "./components/SunTimes";
 import DailyForecast from "./components/DailyForecast";
 import HourlyForecast from "./components/HourlyForecast";
+
 import { getWeatherInfo } from "./utils/weatherUtils";
 import { useState, useEffect } from "react";
 
@@ -18,15 +19,54 @@ import {
 
 import "./App.css";
 
+// FORMAT USER-FRIENDLY API ERRORS
+function getFriendlyError(error, fallback) {
+  const message = String(error?.message || error || "").toLowerCase();
+
+  if (message.includes("city not found")) {
+    return "City not found. Please check the spelling and try again.";
+  }
+
+  if (message.includes("http 429")) {
+    return "Too many requests. Please wait a moment before trying again.";
+  }
+
+  if (
+    message.includes("no internet") ||
+    (typeof navigator !== "undefined" && !navigator.onLine)
+  ) {
+    return "No internet connection. Please check your network.";
+  }
+
+  if (message.includes("timed out")) {
+    return "The request took too long. Please try again.";
+  }
+
+  if (
+    message.includes("temporarily unavailable") ||
+    message.includes("could not be reached")
+  ) {
+    return "The weather service is temporarily unavailable. Please try again later.";
+  }
+
+  if (
+    message.includes("invalid response") ||
+    message.includes("incomplete")
+  ) {
+    return "The weather service returned incomplete information. Please try again.";
+  }
+
+  return fallback;
+}
+
 function App() {
   const [city, setCity] = useState("");
   const [activePage, setActivePage] = useState("overview");
+  const [loadingLocation, setLoadingLocation] = useState(null);
 
   const [savedLocations, setSavedLocations] = useState(() => {
     try {
-      return JSON.parse(
-        localStorage.getItem("weatherlyLocations")
-      ) || [];
+      return JSON.parse(localStorage.getItem("weatherlyLocations")) || [];
     } catch {
       return [];
     }
@@ -35,9 +75,7 @@ function App() {
   // LOAD PREVIOUSLY CACHED WEATHER
   const [initialCache] = useState(() => {
     try {
-      return JSON.parse(
-        localStorage.getItem("weatherlyCache")
-      ) || {};
+      return JSON.parse(localStorage.getItem("weatherlyCache")) || {};
     } catch {
       return {};
     }
@@ -55,14 +93,21 @@ function App() {
     initialCache.airQuality || null
   );
 
+  // WEATHER DATA STATUS
+  const [weatherSource, setWeatherSource] = useState(
+    initialCache.weather ? "cached" : "none"
+  );
+
+  const [lastUpdated, setLastUpdated] = useState(
+    initialCache.savedAt || null
+  );
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [unit, setUnit] = useState("C");
 
   // ONLINE / OFFLINE DETECTION
-  const [isOnline, setIsOnline] = useState(
-    navigator.onLine
-  );
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
 
   useEffect(() => {
     function handleOnline() {
@@ -83,23 +128,21 @@ function App() {
   }, []);
 
   // SAVE WEATHER CACHE
-  function saveWeatherCache(
-    weatherData,
-    cityName,
-    airQualityData
-  ) {
+  function saveWeatherCache(weatherData, cityName, airQualityData) {
+    const savedAt = new Date().toISOString();
+
     const cache = {
       city: cityName,
       weather: weatherData,
       airQuality: airQualityData,
-      savedAt: new Date().toISOString(),
+      savedAt,
     };
 
+    setWeatherSource("live");
+    setLastUpdated(savedAt);
+
     try {
-      localStorage.setItem(
-        "weatherlyCache",
-        JSON.stringify(cache)
-      );
+      localStorage.setItem("weatherlyCache", JSON.stringify(cache));
     } catch (err) {
       console.error("Weather cache error:", err);
     }
@@ -121,10 +164,7 @@ function App() {
 
     if (alreadySaved) return;
 
-    const updatedLocations = [
-      ...savedLocations,
-      location,
-    ];
+    const updatedLocations = [...savedLocations, location];
 
     setSavedLocations(updatedLocations);
 
@@ -151,10 +191,7 @@ function App() {
   // LOAD AIR QUALITY
   async function loadAirQuality(latitude, longitude) {
     try {
-      const data = await getAirQuality(
-        latitude,
-        longitude
-      );
+      const data = await getAirQuality(latitude, longitude);
 
       setAirQuality(data);
 
@@ -170,7 +207,6 @@ function App() {
   // LOAD DEFAULT WEATHER
   useEffect(() => {
     async function loadDefaultWeather() {
-      // Keep cached weather when offline.
       if (!navigator.onLine) return;
 
       setLoading(true);
@@ -181,7 +217,6 @@ function App() {
         let longitude;
         let locationName;
 
-        // Refresh the previously cached location if available.
         if (
           initialCache.weather?.latitude != null &&
           initialCache.weather?.longitude != null
@@ -208,10 +243,7 @@ function App() {
             .join(", ");
         }
 
-        const weatherData = await getWeather(
-          latitude,
-          longitude
-        );
+        const weatherData = await getWeather(latitude, longitude);
 
         if (!weatherData?.current) {
           throw new Error("Weather data unavailable.");
@@ -233,14 +265,17 @@ function App() {
       } catch (err) {
         console.error("Default weather error:", err);
 
+        const friendlyError = getFriendlyError(
+          err,
+          "Unable to load weather information."
+        );
+
         if (initialCache.weather) {
           setError(
-            "Unable to refresh weather. Showing your last saved weather."
+            `${friendlyError} Showing your last saved weather.`
           );
         } else {
-          setError(
-            "Unable to load weather information. Please try again."
-          );
+          setError(friendlyError);
         }
       } finally {
         setLoading(false);
@@ -260,6 +295,7 @@ function App() {
     }
 
     setLoading(true);
+    setLoadingLocation(location.name);
     setError("");
 
     try {
@@ -291,10 +327,14 @@ function App() {
       console.error("Saved location error:", err);
 
       setError(
-        "Unable to load weather for this location."
+        getFriendlyError(
+          err,
+          "Unable to load weather for this location."
+        )
       );
     } finally {
       setLoading(false);
+      setLoadingLocation(null);
     }
   }
 
@@ -382,10 +422,8 @@ function App() {
 
           try {
             locationName =
-              (await getLocationName(
-                latitude,
-                longitude
-              )) || locationName;
+              (await getLocationName(latitude, longitude)) ||
+              locationName;
           } catch (locationError) {
             console.error(
               "Location name error:",
@@ -404,7 +442,10 @@ function App() {
           console.error("Location weather error:", err);
 
           setError(
-            "We detected your location, but couldn't retrieve its weather. Please try again."
+            getFriendlyError(
+              err,
+              "We detected your location, but couldn't retrieve its weather."
+            )
           );
         } finally {
           setLoading(false);
@@ -516,21 +557,12 @@ function App() {
     } catch (err) {
       console.error("Weather search error:", err);
 
-      if (
-        err.message?.toLowerCase().includes("not found")
-      ) {
-        setError(
-          "City not found. Please check the spelling and try again."
-        );
-      } else if (!navigator.onLine) {
-        setError(
-          "No internet connection. Please check your network and try again."
-        );
-      } else {
-        setError(
-          "Something went wrong while retrieving weather information. Please try again."
-        );
-      }
+      setError(
+        getFriendlyError(
+          err,
+          "Something went wrong while retrieving weather information."
+        )
+      );
     } finally {
       setLoading(false);
     }
@@ -539,10 +571,19 @@ function App() {
   return (
     <div className="dashboard">
 
+      {/* INITIAL LOADING */}
       {!weather && loading && (
-        <div className="initial-loading-overlay">
+        <div
+          className="initial-loading-overlay"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
           <div className="initial-loading-content">
-            <span className="loading-spinner"></span>
+            <span
+              className="loading-spinner"
+              aria-hidden="true"
+            ></span>
             <h2>Weatherly</h2>
             <p>Getting your weather information...</p>
           </div>
@@ -553,39 +594,39 @@ function App() {
       <aside className="sidebar">
         <h2 className="logo">Weatherly</h2>
 
-        <nav>
-          <a
-            href="#"
+        <nav aria-label="Main navigation">
+          <button
+            type="button"
             className={activePage === "overview" ? "active" : ""}
-            onClick={(event) => {
-              event.preventDefault();
-              setActivePage("overview");
-            }}
+            aria-current={
+              activePage === "overview" ? "page" : undefined
+            }
+            onClick={() => setActivePage("overview")}
           >
             Overview
-          </a>
+          </button>
 
-          <a
-            href="#"
+          <button
+            type="button"
             className={activePage === "map" ? "active" : ""}
-            onClick={(event) => {
-              event.preventDefault();
-              setActivePage("map");
-            }}
+            aria-current={
+              activePage === "map" ? "page" : undefined
+            }
+            onClick={() => setActivePage("map")}
           >
             Weather Map
-          </a>
+          </button>
 
-          <a
-            href="#"
+          <button
+            type="button"
             className={activePage === "locations" ? "active" : ""}
-            onClick={(event) => {
-              event.preventDefault();
-              setActivePage("locations");
-            }}
+            aria-current={
+              activePage === "locations" ? "page" : undefined
+            }
+            onClick={() => setActivePage("locations")}
           >
             Saved Locations
-          </a>
+          </button>
         </nav>
       </aside>
 
@@ -594,10 +635,19 @@ function App() {
 
         {/* OFFLINE NOTIFICATION */}
         {!isOnline && (
-          <div className="offline-banner">
-            <span>⚠️</span>
+          <div
+            className="offline-banner"
+            role="status"
+            aria-live="polite"
+          >
+            <span aria-hidden="true">⚠️</span>
+
             <p>
-              You're offline. Showing your last saved weather information where available.
+              {weather
+                ? weatherSource === "cached"
+                  ? "You're offline. Showing previously cached weather information."
+                  : "You're offline. Showing the latest weather data available in this session."
+                : "You're offline and no saved weather information is available. Connect to the internet to load weather data."}
             </p>
           </div>
         )}
@@ -612,15 +662,16 @@ function App() {
           <form
             onSubmit={handleSearch}
             className="weather-search-form"
+            role="search"
+            aria-label="Search weather by city"
           >
             <div className="search-row">
               <input
                 type="text"
+                aria-label="City name"
                 placeholder="Search for a city..."
                 value={city}
-                onChange={(event) =>
-                  setCity(event.target.value)
-                }
+                onChange={(event) => setCity(event.target.value)}
                 disabled={loading}
               />
 
@@ -630,7 +681,10 @@ function App() {
               >
                 {loading ? (
                   <span className="loading-content">
-                    <span className="loading-spinner"></span>
+                    <span
+                      className="loading-spinner"
+                      aria-hidden="true"
+                    ></span>
                     Searching...
                   </span>
                 ) : (
@@ -650,8 +704,15 @@ function App() {
           </form>
         </header>
 
+        {/* ERROR MESSAGE */}
         {error && (
-          <p className="error-message">{error}</p>
+          <p
+            className="error-message"
+            role="alert"
+            aria-live="assertive"
+          >
+            {error}
+          </p>
         )}
 
         {/* OVERVIEW PAGE */}
@@ -665,6 +726,7 @@ function App() {
                 <button
                   type="button"
                   className={unit === "C" ? "selected" : ""}
+                  aria-pressed={unit === "C"}
                   onClick={() => setUnit("C")}
                 >
                   °C
@@ -673,6 +735,7 @@ function App() {
                 <button
                   type="button"
                   className={unit === "F" ? "selected" : ""}
+                  aria-pressed={unit === "F"}
                   onClick={() => setUnit("F")}
                 >
                   °F
@@ -681,6 +744,30 @@ function App() {
 
               <div>
                 <p className="location">{searchedCity}</p>
+
+                <div className="weather-data-status">
+                  {weather && (
+                    <>
+                      <span
+                        className={`weather-status-dot ${weatherSource}`}
+                        aria-hidden="true"
+                      ></span>
+
+                      <span>
+                        {weatherSource === "live"
+                          ? "Live Weather"
+                          : "Cached Weather"}
+                      </span>
+
+                      {lastUpdated && (
+                        <span className="weather-last-updated">
+                          · Updated{" "}
+                          {new Date(lastUpdated).toLocaleString()}
+                        </span>
+                      )}
+                    </>
+                  )}
+                </div>
 
                 <h2>
                   {weather
@@ -692,13 +779,14 @@ function App() {
 
                 <p className="condition">
                   {weather
-                    ? weatherInfo.description
+                    ? weatherInfo?.description ||
+                      "Weather information unavailable"
                     : "Search for a city to see its weather"}
                 </p>
               </div>
 
-              <div className="weather-icon">
-                {weather ? weatherInfo.icon : "🌤️"}
+              <div className="weather-icon" aria-hidden="true">
+                {weather ? weatherInfo?.icon || "🌤️" : "🌤️"}
               </div>
 
               {/* SAVE LOCATION BUTTON */}
@@ -721,7 +809,10 @@ function App() {
             </section>
 
             {/* WEATHER DETAILS */}
-            <section className="weather-details">
+            <section
+              className="weather-details"
+              aria-label="Current weather details"
+            >
               <div className="weather-card">
                 <p>Humidity</p>
                 <h3>
@@ -773,19 +864,24 @@ function App() {
             <HourlyForecast
               weather={weather}
               formatTemperature={formatTemperature}
+              loading={loading}
             />
 
             <DailyForecast
               weather={weather}
               formatTemperature={formatTemperature}
+              loading={loading}
             />
 
             {/* ADDITIONAL WEATHER INFORMATION */}
-            <SunTimes weather={weather} />
+            <SunTimes weather={weather} loading={loading} />
 
-            <RainAlert weather={weather} />
+            <RainAlert weather={weather} loading={loading} />
 
-            <AirQuality airQuality={airQuality} />
+            <AirQuality
+              airQuality={airQuality}
+              loading={loading}
+            />
           </>
         )}
 
@@ -795,6 +891,7 @@ function App() {
             latitude={weather?.latitude ?? 6.5244}
             longitude={weather?.longitude ?? 3.3792}
             city={searchedCity}
+            loading={loading}
           />
         )}
 
@@ -804,6 +901,7 @@ function App() {
             savedLocations={savedLocations}
             onRemove={removeLocation}
             onSelect={handleSelectSavedLocation}
+            loadingLocation={loadingLocation}
           />
         )}
 
