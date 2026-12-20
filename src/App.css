@@ -2068,3 +2068,34 @@ button:disabled {
   white-space: nowrap !important;
   border: 0 !important;
 }
+
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 320px;
+  margin: 0;
+  overflow-x: clip;
+}
+
+.dashboard {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.main-content {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 650px) {
+  .sidebar,
+  .main-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+}
