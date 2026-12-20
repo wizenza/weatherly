@@ -6,6 +6,7 @@ import AirQuality from "./components/AirQuality";
 import SunTimes from "./components/SunTimes";
 import DailyForecast from "./components/DailyForecast";
 import HourlyForecast from "./components/HourlyForecast";
+import CityComparison from "./components/CityComparison";
 
 import { getWeatherInfo } from "./utils/weatherUtils";
 import { getWeatherAlerts } from "./utils/weatherAlerts";
@@ -633,6 +634,17 @@ function App() {
           >
             Saved Locations
           </button>
+
+          <button
+  type="button"
+  className={activePage === "comparison" ? "active" : ""}
+  aria-current={
+    activePage === "comparison" ? "page" : undefined
+  }
+  onClick={() => setActivePage("comparison")}
+>
+  City Comparison
+</button>
         </nav>
       </aside>
 
@@ -913,6 +925,11 @@ function App() {
             loadingLocation={loadingLocation}
           />
         )}
+
+        {/* CITY COMPARISON PAGE */}
+{activePage === "comparison" && (
+  <CityComparison unit={unit} />
+)}
 
       </main>
 
