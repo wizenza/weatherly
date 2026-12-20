@@ -9,6 +9,8 @@
   border: 1px solid #bfdbfe;
   border-radius: 12px;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
 }
 
@@ -27,7 +29,8 @@
   color: #475569;
   font-size: 14px;
   line-height: 1.5;
-  overflow-wrap: break-word;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* TABLET */

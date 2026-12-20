@@ -207,8 +207,33 @@ function App() {
     }
   }
 
-  // LOAD DEFAULT WEATHER
+  
+  // LOAD DEFAULT WEATHER AND AUTO-DETECT USER LOCATION
   useEffect(() => {
+    async function getDeviceCoordinates() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          reject(new Error("Geolocation is not supported."));
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            resolve({
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude,
+            });
+          },
+          (error) => reject(error),
+          {
+            enableHighAccuracy: false,
+            timeout: 10000,
+            maximumAge: 300000,
+          }
+        );
+      });
+    }
+
     async function loadDefaultWeather() {
       if (!navigator.onLine) return;
 
@@ -220,33 +245,65 @@ function App() {
         let longitude;
         let locationName;
 
-        if (
-          initialCache.weather?.latitude != null &&
-          initialCache.weather?.longitude != null
-        ) {
-          latitude = initialCache.weather.latitude;
-          longitude = initialCache.weather.longitude;
-          locationName = initialCache.city;
-        } else {
-          const location = await getCoordinates("Lagos");
+        // FIRST: TRY TO DETECT THE USER'S CURRENT LOCATION
+        try {
+          const location = await getDeviceCoordinates();
 
           latitude = location.latitude;
           longitude = location.longitude;
 
-          locationName = [
-            location.name,
-            location.admin1,
-            location.country,
-          ]
-            .filter(Boolean)
-            .filter(
-              (value, index, array) =>
-                array.indexOf(value) === index
-            )
-            .join(", ");
+          locationName = "Your Current Location";
+
+          try {
+            locationName =
+              (await getLocationName(latitude, longitude)) ||
+              locationName;
+          } catch (locationError) {
+            console.error(
+              "Reverse geocoding error:",
+              locationError
+            );
+          }
+        } catch (locationError) {
+          console.warn(
+            "Automatic location detection unavailable. Using fallback.",
+            locationError
+          );
+
+          // SECOND: USE PREVIOUSLY CACHED COORDINATES
+          if (
+            initialCache.weather?.latitude != null &&
+            initialCache.weather?.longitude != null
+          ) {
+            latitude = initialCache.weather.latitude;
+            longitude = initialCache.weather.longitude;
+            locationName = initialCache.city || "Saved Location";
+          } else {
+            // THIRD: FALL BACK TO LAGOS
+            const location = await getCoordinates("Lagos");
+
+            latitude = location.latitude;
+            longitude = location.longitude;
+
+            locationName = [
+              location.name,
+              location.admin1,
+              location.country,
+            ]
+              .filter(Boolean)
+              .filter(
+                (value, index, array) =>
+                  array.indexOf(value) === index
+              )
+              .join(", ");
+          }
         }
 
-        const weatherData = await getWeather(latitude, longitude);
+        // LOAD WEATHER
+        const weatherData = await getWeather(
+          latitude,
+          longitude
+        );
 
         if (!weatherData?.current) {
           throw new Error("Weather data unavailable.");
@@ -255,11 +312,13 @@ function App() {
         setWeather(weatherData);
         setSearchedCity(locationName);
 
+        // LOAD AIR QUALITY
         const airQualityData = await loadAirQuality(
           latitude,
           longitude
         );
 
+        // SAVE WEATHER CACHE
         saveWeatherCache(
           weatherData,
           locationName,
@@ -287,6 +346,7 @@ function App() {
 
     loadDefaultWeather();
   }, []);
+
 
   // SELECT SAVED LOCATION
   async function handleSelectSavedLocation(location) {
