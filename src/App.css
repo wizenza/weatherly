@@ -2069,6 +2069,11 @@ button:disabled {
   border: 0 !important;
 }
 
+
+/* =========================================
+   FINAL RESPONSIVE LAYOUT FIX
+========================================= */
+
 html,
 body,
 #root {
@@ -2076,26 +2081,102 @@ body,
   max-width: 100%;
   min-width: 320px;
   margin: 0;
+}
+
+html,
+body {
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+
+#root {
+  min-height: 100vh;
   overflow-x: clip;
 }
 
+/* STABLE DASHBOARD LAYOUT */
+
 .dashboard {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  overflow-x: clip;
+  min-height: 100vh;
+}
+
+.sidebar {
+  grid-column: 1;
+  grid-row: 1;
 }
 
 .main-content {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
   min-width: 0;
   max-width: 100%;
 }
 
+.site-footer {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* MOBILE LAYOUT */
 @media (max-width: 650px) {
-  .sidebar,
-  .main-content {
+  .dashboard {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
     width: 100%;
     max-width: 100%;
     min-width: 0;
+  }
+
+  .sidebar,
+  .main-content,
+  .site-footer {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .main-content {
+    flex: 1 1 auto;
+    min-height: auto;
+    padding: 18px;
+  }
+
+  .site-footer {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 450px) {
+  .main-content {
+    padding: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .main-content {
+    padding: 10px;
+  }
+}
+
+/* SMALL PHONES */
+@media (max-width: 450px) {
+  .main-content {
+    padding: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .main-content {
+    padding: 10px;
   }
 }

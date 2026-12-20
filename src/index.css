@@ -1,12 +1,43 @@
-
+/* GLOBAL RESET */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* ROOT LAYOUT */
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  max-width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+html,
+body {
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+
+#root {
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+/* BODY */
 body {
   font-family: Arial, sans-serif;
   background: #f4f6f9;
   color: #1e293b;
+}
+
+/* PREVENT MEDIA FROM EXCEEDING THE VIEWPORT */
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
 }
