@@ -5,6 +5,9 @@
   gap: 12px;
   margin-top: 20px;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .daily-card {
@@ -16,6 +19,8 @@
   background: #f1f5f9;
   border-radius: 12px;
   min-width: 0;
+  width: 100%;
+  max-width: 100%;
   box-sizing: border-box;
 }
 
