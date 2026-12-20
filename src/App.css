@@ -2032,3 +2032,46 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =========================================
+   LOCK PAGE HORIZONTAL MOVEMENT
+   KEEP HOURLY FORECAST SCROLLABLE
+========================================= */
+
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip !important;
+}
+
+.dashboard {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.main-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+/* Keep hourly forecast independently scrollable */
+.hourly-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+}
+
+.hourly-card {
+  flex: 0 0 95px;
+}
