@@ -2180,3 +2180,64 @@ body {
     padding: 10px;
   }
 }
+
+/* =========================================
+   FINAL MOBILE HORIZONTAL OVERFLOW FIX
+========================================= */
+
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.dashboard,
+.main-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.forecast-section {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.hourly-container {
+  display: flex;
+  flex-wrap: nowrap;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  gap: 9px;
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  padding-bottom: 12px;
+  box-sizing: border-box;
+
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+}
+
+.hourly-card {
+  flex: 0 0 95px;
+  width: 95px;
+  min-width: 95px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 360px) {
+  .hourly-card {
+    flex-basis: 88px;
+    width: 88px;
+    min-width: 88px;
+  }
+}
