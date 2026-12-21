@@ -1,3 +1,4 @@
+
 /* GLOBAL RESET */
 * {
   margin: 0;
@@ -5,7 +6,7 @@
   box-sizing: border-box;
 }
 
-/* ROOT LAYOUT */
+/* ROOT FOUNDATION */
 html,
 body,
 #root {
@@ -16,10 +17,18 @@ body,
   margin: 0;
 }
 
+/* LOCK THE PAGE HORIZONTALLY */
 html,
 body {
-  overflow-x: hidden;
+  overflow-x: hidden !important;
   overscroll-behavior-x: none;
+}
+
+body {
+  position: relative;
+  font-family: Arial, sans-serif;
+  background: #f4f6f9;
+  color: #1e293b;
 }
 
 #root {
@@ -27,17 +36,29 @@ body {
   overflow-x: clip;
 }
 
-/* BODY */
-body {
-  font-family: Arial, sans-serif;
-  background: #f4f6f9;
-  color: #1e293b;
+/* PREVENT ELEMENTS FROM EXPANDING THE PAGE */
+.dashboard,
+.sidebar,
+.main-content,
+.site-footer {
+  max-width: 100%;
+  min-width: 0;
 }
 
-/* PREVENT MEDIA FROM EXCEEDING THE VIEWPORT */
+/* KEEP MEDIA WITHIN ITS CONTAINER */
 img,
 video,
 canvas,
 svg {
   max-width: 100%;
+}
+
+/* ALLOW ONLY THE HOURLY FORECAST TO SCROLL SIDEWAYS */
+.hourly-container {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
 }
