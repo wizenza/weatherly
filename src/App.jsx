@@ -7,6 +7,7 @@ import SunTimes from "./components/SunTimes";
 import DailyForecast from "./components/DailyForecast";
 import HourlyForecast from "./components/HourlyForecast";
 import CityComparison from "./components/CityComparison";
+import HistoricalWeather from "./components/HistoricalWeather";
 
 import { getWeatherInfo } from "./utils/weatherUtils";
 import { getWeatherAlerts } from "./utils/weatherAlerts";
@@ -705,6 +706,15 @@ function App() {
 >
   City Comparison
 </button>
+
+<button
+  type="button"
+  className={activePage === "history" ? "active" : ""}
+  aria-current={activePage === "history" ? "page" : undefined}
+  onClick={() => setActivePage("history")}
+>
+  Historical Weather
+</button>
         </nav>
       </aside>
 
@@ -989,6 +999,14 @@ function App() {
         {/* CITY COMPARISON PAGE */}
 {activePage === "comparison" && (
   <CityComparison unit={unit} />
+)}
+
+{/* HISTORICAL WEATHER PAGE */}
+{activePage === "history" && (
+  <HistoricalWeather
+    latitude={weather?.latitude}
+    longitude={weather?.longitude}
+  />
 )}
 
       </main>
