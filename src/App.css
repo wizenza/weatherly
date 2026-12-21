@@ -2032,3 +2032,79 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* =========================================
+   STRICT GLOBAL HORIZONTAL OVERFLOW LOCK
+========================================= */
+
+html,
+body,
+#root {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-x: hidden !important;
+  overscroll-behavior-x: none !important;
+}
+
+body {
+  position: relative !important;
+}
+
+#root,
+.dashboard {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-x: clip !important;
+}
+
+.dashboard,
+.sidebar,
+.main-content,
+.site-footer,
+section,
+header,
+footer,
+main,
+aside {
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* Prevent wide children from expanding the page */
+.main-content > *,
+.dashboard > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+/* Preserve independent hourly forecast scrolling */
+.hourly-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  overscroll-behavior-x: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-x pan-y !important;
+}
+
+/* Prevent media from creating horizontal overflow */
+img,
+video,
+canvas,
+svg,
+iframe {
+  max-width: 100% !important;
+}
+
+/* Prevent horizontal page scrolling on touch devices */
+@media (pointer: coarse) {
+  html,
+  body {
+    overflow-x: hidden !important;
+    overscroll-behavior-x: none !important;
+  }
+}
